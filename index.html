@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"/>
+<title>Ashitha &amp; Ben — 11 May 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Italiana&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Cinzel:wght@400;500&family=Playfair+Display:ital,wght@1,400&display=swap" rel="stylesheet">
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-storage-compat.js"></script>
+<style>
+  :root{
+    --ivory:#faf5ed;
+    --ivory-2:#f2ebdc;
+    --rose:#c89498;
+    --rose-deep:#a66a6e;
+    --rose-blush:#e8cfd0;
+    --sage:#8a9a7b;
+    --ink:#2a2420;
+    --ink-soft:#564d44;
+    --muted:#9c9388;
+    --rule:rgba(200,148,152,.32);
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html,body{width:100%;overflow-x:hidden}
+  body{
+    background:var(--ivory);color:var(--ink);
+    font-family:'Cormorant Garamond',serif;
+    font-size:17px;line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+  }
+  img{max-width:100%;display:block}
+
+  /* ── PETALS ── */
+  .petals{position:fixed;inset:0;pointer-events:none;z-index:1;overflow:hidden}
+  .petal{
+    position:absolute;width:9px;height:9px;
+    background:radial-gradient(ellipse at 30% 30%,var(--rose-blush),var(--rose) 70%);
+    border-radius:50% 0 50% 50%;opacity:.35;
+    animation:drift 20s linear infinite;
+  }
+  .petal:nth-child(2){left:10%;animation-duration:24s;animation-delay:-4s;width:7px;height:7px}
+  .petal:nth-child(3){left:25%;animation-duration:28s;animation-delay:-9s;width:11px;height:11px;opacity:.25}
+  .petal:nth-child(4){left:45%;animation-duration:22s;animation-delay:-14s;width:8px;height:8px}
+  .petal:nth-child(5){left:65%;animation-duration:26s;animation-delay:-6s;width:10px;height:10px;opacity:.3}
+  .petal:nth-child(6){left:80%;animation-duration:30s;animation-delay:-17s;width:6px;height:6px}
+  .petal:nth-child(7){left:92%;animation-duration:23s;animation-delay:-11s;width:9px;height:9px;opacity:.38}
+  @keyframes drift{
+    0%{top:-5%;transform:translateX(0) rotate(0deg)}
+    100%{top:105%;transform:translateX(-40px) rotate(360deg)}
+  }
+
+  /* ── HERO ── */
+  #hero{
+    position:relative;z-index:2;min-height:100dvh;
+    background:linear-gradient(160deg,#fdfaf4 0%,#f5edde 55%,#faf0e4 100%);
+    display:flex;flex-direction:column;align-items:center;
+    justify-content:center;text-align:center;
+    padding:80px 28px 54px;overflow:hidden;
+  }
+  #hero::before{
+    content:"";position:absolute;
+    top:28px;left:28px;right:28px;bottom:28px;
+    border:1px solid rgba(166,106,110,.16);pointer-events:none;
+  }
+  .orn{position:absolute;width:48px;height:48px;pointer-events:none;opacity:0;animation:fadeIn 1.2s ease forwards 1.4s}
+  .orn.tl{top:28px;left:28px;border-top:1px solid var(--rose);border-left:1px solid var(--rose)}
+  .orn.tr{top:28px;right:28px;border-top:1px solid var(--rose);border-right:1px solid var(--rose)}
+  .orn.bl{bottom:28px;left:28px;border-bottom:1px solid var(--rose);border-left:1px solid var(--rose)}
+  .orn.br{bottom:28px;right:28px;border-bottom:1px solid var(--rose);border-right:1px solid var(--rose)}
+
+  .hero-sparkle{
+    font-family:'Cinzel',serif;font-size:10px;letter-spacing:.42em;
+    color:var(--rose-deep);margin-bottom:18px;
+    opacity:0;animation:fadeIn .8s ease forwards .2s, pulse 3s ease-in-out infinite 1.2s;
+  }
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.55}}
+
+  .hero-names{
+    font-family:'Italiana',serif;font-weight:400;
+    font-size:clamp(64px,18vw,110px);line-height:.88;
+    letter-spacing:.01em;color:var(--ink);margin-bottom:20px;
+    opacity:0;animation:fadeIn 1.2s ease forwards .5s;
+  }
+  .hero-names .amp{
+    font-family:'Playfair Display',serif;font-style:italic;
+    font-weight:400;color:var(--rose);display:block;
+    font-size:.5em;margin:6px 0;
+  }
+  .hero-tagline{
+    font-family:'Cormorant Garamond',serif;font-style:italic;
+    font-size:18px;color:var(--ink-soft);max-width:30ch;
+    margin:0 auto 22px;line-height:1.75;
+    opacity:0;animation:fadeIn .8s ease forwards .9s;
+  }
+  .hero-date{
+    font-family:'Cinzel',serif;letter-spacing:.48em;font-size:11px;
+    color:var(--rose-deep);margin-bottom:28px;
+    opacity:0;animation:fadeIn .8s ease forwards 1s;
+  }
+  .hero-div{
+    display:flex;align-items:center;gap:12px;margin-bottom:30px;
+    opacity:0;animation:fadeIn .8s ease forwards 1.15s;
+  }
+  .hero-div span{width:56px;height:1px;background:var(--rose);opacity:.5}
+  .hero-div .dot{width:5px;height:5px;border-radius:50%;background:var(--rose)}
+  .hero-scroll{
+    font-family:'Cinzel',serif;font-size:9px;letter-spacing:.4em;
+    color:var(--muted);text-transform:uppercase;
+    opacity:0;animation:fadeIn .8s ease forwards 1.6s, bounce 2.2s ease-in-out infinite 2.4s;
+  }
+  @keyframes fadeIn{to{opacity:1}}
+  @keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(6px)}}
+
+  /* confetti */
+  .hc{position:absolute;border-radius:50%;opacity:.3;animation:hcFloat linear infinite;pointer-events:none}
+  @keyframes hcFloat{0%{bottom:-8%;transform:rotate(0deg)}100%{bottom:108%;transform:rotate(540deg)}}
+
+  /* ── WALL ── */
+  .wall{position:relative;z-index:2;background:var(--ivory);padding:54px 0 120px}
+  .wall-header{text-align:center;padding:0 24px 28px}
+  .wall-eyebrow{font-family:'Cinzel',serif;letter-spacing:.42em;font-size:10px;color:var(--rose-deep);margin-bottom:10px;display:block}
+  .wall-title{font-family:'Italiana',serif;font-weight:400;font-size:clamp(36px,9vw,56px);color:var(--ink);line-height:1.1;margin-bottom:10px}
+  .wall-sub{font-size:15px;color:var(--ink-soft);font-style:italic;max-width:32ch;margin:0 auto}
+  .divider{display:flex;align-items:center;justify-content:center;gap:14px;margin:0 auto 28px;max-width:200px}
+  .divider span{flex:1;height:1px;background:var(--rule)}
+  .divider .dot{width:6px;height:6px;border-radius:50%;background:var(--rose)}
+
+  .photo-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:3px}
+  .photo-tile{position:relative;aspect-ratio:1;overflow:hidden;cursor:pointer;background:var(--ivory-2)}
+  .photo-tile img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .35s ease}
+  .photo-tile:hover img{transform:scale(1.06)}
+  .tile-overlay{
+    position:absolute;bottom:0;left:0;right:0;
+    background:linear-gradient(transparent,rgba(0,0,0,.55));
+    padding:22px 7px 7px;display:flex;align-items:center;gap:5px;
+  }
+  .tile-like-btn{background:none;border:none;font-size:13px;cursor:pointer;line-height:1;padding:2px;transition:transform .18s;flex-shrink:0}
+  .tile-like-btn:active{transform:scale(1.5)}
+  .tile-like-btn.liked{filter:saturate(2) brightness(1.1)}
+  .tile-like-count{font-family:'Cinzel',serif;font-size:9px;letter-spacing:.08em;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.6)}
+  .wall-empty{grid-column:1/-1;text-align:center;padding:70px 24px;color:var(--muted);font-style:italic;font-size:15px}
+
+  /* ── FAB ── */
+  #uploadFab{
+    position:fixed;bottom:24px;right:18px;z-index:800;
+    display:flex;align-items:center;gap:9px;
+    background:var(--rose-deep);color:var(--ivory);
+    border:none;border-radius:999px;padding:14px 22px;
+    font-family:'Cinzel',serif;letter-spacing:.2em;font-size:10px;
+    cursor:pointer;text-transform:uppercase;
+    box-shadow:0 8px 28px rgba(166,106,110,.5);
+    transition:all .25s;
+  }
+  #uploadFab:hover{background:var(--ink)}
+  #uploadFab:active{transform:scale(.97)}
+  #uploadFab svg{width:14px;height:14px;flex-shrink:0}
+
+  /* ── UPLOAD SHEET ── */
+  #uploadSheet{display:none;position:fixed;inset:0;background:rgba(0,0,0,.54);z-index:9999;align-items:flex-end;justify-content:center}
+  #uploadSheet.open{display:flex}
+  .ush{background:#fff;width:100%;max-width:520px;border-radius:16px 16px 0 0;padding:28px 24px 42px;max-height:92dvh;overflow-y:auto}
+  .ush-drag{width:40px;height:4px;background:#ddd;border-radius:2px;margin:0 auto 22px}
+  .ush-title{font-family:'Cinzel',serif;letter-spacing:.3em;font-size:10px;color:var(--rose-deep);text-align:center;margin-bottom:22px;text-transform:uppercase}
+  .ush-field{margin-bottom:16px}
+  .ush-lbl{font-family:'Cinzel',serif;font-size:9px;letter-spacing:.22em;color:var(--muted);text-transform:uppercase;display:block;margin-bottom:7px}
+  .ush-input{width:100%;padding:12px 14px;border:1px solid rgba(166,106,110,.2);border-radius:6px;background:var(--ivory);font-family:'Cormorant Garamond',serif;font-size:16px;color:var(--ink);outline:none;transition:border-color .2s}
+  .ush-input:focus{border-color:var(--rose-deep);background:#fff}
+  .photo-pick{border:1.5px dashed rgba(166,106,110,.4);border-radius:8px;background:var(--ivory);min-height:110px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;transition:border-color .2s,background .2s;position:relative;overflow:hidden}
+  .photo-pick:hover{border-color:var(--rose-deep);background:#fdf3f3}
+  .photo-pick input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;font-size:0}
+  .pp-icon{font-size:28px;margin-bottom:6px}
+  .pp-lbl{font-size:13px;color:var(--ink-soft);font-style:italic}
+  #ppPreview{width:100%;height:100%;object-fit:cover;position:absolute;inset:0;display:none}
+  .ush-prog{display:none;margin:10px 0 0;height:4px;background:var(--ivory-2);border-radius:2px;overflow:hidden}
+  .ush-prog.on{display:block}
+  .ush-prog-bar{height:100%;background:var(--rose-deep);width:0%;transition:width .25s;border-radius:2px}
+  .ush-submit{width:100%;padding:15px;background:var(--rose-deep);color:var(--ivory);border:none;border-radius:4px;font-family:'Cinzel',serif;letter-spacing:.28em;font-size:10px;cursor:pointer;text-transform:uppercase;transition:all .2s;margin-top:8px;display:flex;align-items:center;justify-content:center;gap:8px;font-weight:500}
+  .ush-submit:hover{background:var(--ink)}
+  .ush-submit:disabled{opacity:.6;cursor:not-allowed}
+  .ush-cancel{width:100%;padding:13px;background:none;border:1px solid #ddd;border-radius:4px;font-family:'Cinzel',serif;letter-spacing:.2em;font-size:10px;color:#888;cursor:pointer;text-transform:uppercase;margin-top:10px}
+
+  /* ── LIGHTBOX ── */
+  #photoLB{display:none;position:fixed;inset:0;background:rgba(28,20,18,.95);z-index:10000;flex-direction:column;align-items:center;justify-content:center;padding:20px}
+  #photoLB.open{display:flex}
+  .lb-img-wrap{width:min(88vw,480px);aspect-ratio:1;overflow:hidden;border-radius:6px;flex-shrink:0}
+  .lb-img-wrap img{width:100%;height:100%;object-fit:cover;display:block}
+  .lb-info{width:min(88vw,480px);padding:14px 2px 0;color:#fff}
+  .lb-name{font-family:'Italiana',serif;font-size:22px;margin-bottom:3px}
+  .lb-cap{font-family:'Cormorant Garamond',serif;font-size:16px;color:rgba(255,255,255,.7);font-style:italic;margin-bottom:10px;min-height:22px}
+  .lb-likes-row{display:flex;align-items:center;gap:8px;font-family:'Cinzel',serif;font-size:11px;letter-spacing:.12em;color:rgba(255,255,255,.8)}
+  .lb-like-btn{background:none;border:none;font-size:18px;cursor:pointer;line-height:1;padding:4px;transition:transform .18s}
+  .lb-like-btn:active{transform:scale(1.35)}
+  .lb-like-btn.liked{filter:saturate(2)}
+  #lbClose{position:absolute;top:18px;right:18px;width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.14);border:none;color:#fff;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .2s}
+  #lbClose:hover{background:rgba(255,255,255,.26)}
+
+  /* ── TOAST ── */
+  #toast{position:fixed;bottom:86px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--rose-deep);color:var(--ivory);padding:11px 22px;border-radius:999px;font-family:'Cinzel',serif;font-size:10px;letter-spacing:.22em;opacity:0;transition:all .3s;z-index:9999;pointer-events:none;white-space:nowrap}
+  #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+  /* ── FOOTER ── */
+  .page-footer{position:relative;z-index:2;background:#1a1613;padding:28px 24px;text-align:center;border-top:1px solid rgba(166,106,110,.2)}
+  .footer-initials{font-family:'Cinzel',serif;letter-spacing:.55em;font-size:11px;color:var(--rose-blush);margin-bottom:8px}
+  .footer-tag{font-family:'Italiana',serif;font-style:italic;font-size:15px;color:#8a8075}
+</style>
+</head>
+<body>
+
+<!-- PETALS -->
+<div class="petals">
+  <div class="petal"></div><div class="petal"></div><div class="petal"></div>
+  <div class="petal"></div><div class="petal"></div><div class="petal"></div>
+  <div class="petal"></div>
+</div>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="orn tl"></div><div class="orn tr"></div>
+  <div class="orn bl"></div><div class="orn br"></div>
+  <div id="heroConfetti"></div>
+
+  <div class="hero-sparkle">✨ Today We Are Getting Married ✨</div>
+  <h1 class="hero-names">Ashitha<span class="amp">&amp;</span>Ben</h1>
+  <p class="hero-tagline">The day we have waited for is finally here.<br>Thank you for celebrating with us.</p>
+  <div class="hero-date">11 · MAY · 2026</div>
+  <div class="hero-div"><span></span><div class="dot"></div><span></span></div>
+  <div class="hero-scroll">↓ scroll to share your moments</div>
+</section>
+
+<!-- PHOTO WALL -->
+<section class="wall">
+  <div class="wall-header">
+    <span class="wall-eyebrow">— Guest Moments —</span>
+    <h2 class="wall-title">Share Your Joy</h2>
+    <div class="divider"><span></span><div class="dot"></div><span></span></div>
+    <p class="wall-sub">Capture and share your favourite moments from today's celebration.</p>
+  </div>
+  <div class="photo-grid" id="photoGrid">
+    <div class="wall-empty">Be the first to share a moment ✨</div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="page-footer">
+  <div class="footer-initials">A &nbsp;·&nbsp; B</div>
+  <div class="footer-tag">With love and gratitude — Ashitha &amp; Ben</div>
+</footer>
+
+<!-- UPLOAD FAB -->
+<button id="uploadFab" onclick="openUpload()">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+    <path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/>
+    <circle cx="12" cy="13" r="4"/>
+  </svg>
+  Add Your Moment
+</button>
+
+<!-- UPLOAD SHEET -->
+<div id="uploadSheet" onclick="bgClose(event)">
+  <div class="ush">
+    <div class="ush-drag"></div>
+    <div class="ush-title">📸 Share Your Moment</div>
+
+    <div class="ush-field" id="ushNameRow">
+      <label class="ush-lbl">Your Name</label>
+      <input type="text" class="ush-input" id="ushName" placeholder="e.g., Sarah &amp; Tom">
+    </div>
+
+    <div class="ush-field">
+      <label class="ush-lbl">Photo</label>
+      <div class="photo-pick">
+        <input type="file" accept="image/*" id="photoFile" onchange="onPhotoSelect(event)">
+        <img id="ppPreview" alt="">
+        <div id="ppPlaceholder" style="text-align:center">
+          <div class="pp-icon">📷</div>
+          <div class="pp-lbl">Tap to pick from gallery or camera</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="ush-field">
+      <label class="ush-lbl">Caption <span style="opacity:.45;font-weight:400">(optional)</span></label>
+      <input type="text" class="ush-input" id="ushCaption" placeholder="A sweet note about this moment…">
+    </div>
+
+    <div class="ush-prog" id="ushProg">
+      <div class="ush-prog-bar" id="ushProgBar"></div>
+    </div>
+
+    <button class="ush-submit" id="ushSubmit" onclick="submitPhoto()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="13" height="13">
+        <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/>
+        <polyline points="17 8 12 3 7 8"/>
+        <line x1="12" y1="3" x2="12" y2="15"/>
+      </svg>
+      Share
+    </button>
+    <button class="ush-cancel" onclick="closeUpload()">Cancel</button>
+  </div>
+</div>
+
+<!-- LIGHTBOX -->
+<div id="photoLB" onclick="closeLB()">
+  <button id="lbClose" onclick="closeLB()">✕</button>
+  <div class="lb-img-wrap" onclick="event.stopPropagation()">
+    <img id="lbImg" src="" alt="">
+  </div>
+  <div class="lb-info" onclick="event.stopPropagation()">
+    <div class="lb-name" id="lbName"></div>
+    <div class="lb-cap"  id="lbCap"></div>
+    <div class="lb-likes-row">
+      <button class="lb-like-btn" id="lbLikeBtn" onclick="toggleLikeLB()">❤️</button>
+      <span id="lbLikeCount">0</span>&nbsp;likes
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<script>
+// ─────────────────────────────────────────────
+//  FIREBASE  — same project as the main invitation
+// ─────────────────────────────────────────────
+const firebaseConfig = {
+  apiKey:            "AIzaSy841fvxVl1KeHOro6WKJ72o22izuCpJ-b4",
+  authDomain:        "yaseen-jumana-wedding.firebaseapp.com",
+  databaseURL:       "https://yaseen-jumana-wedding-default-rtdb.firebaseio.com",
+  projectId:         "yaseen-jumana-wedding",
+  storageBucket:     "yaseen-jumana-wedding.firebasestorage.app",
+  messagingSenderId: "355557621111",
+  appId:             "1:355557621111:web:d0b78c34bfe5a53b69f572"
+};
+
+let db = null, storage = null;
+try {
+  if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+  db      = firebase.database();
+  storage = firebase.storage();
+} catch(e) { console.warn('Firebase init:', e); }
+
+// ─────────────────────────────────────────────
+//  ?guest=Name  pre-fills and hides name field
+// ─────────────────────────────────────────────
+const GUEST_NAME = (new URLSearchParams(location.search).get('guest') || '').trim();
+if (GUEST_NAME) {
+  document.getElementById('ushName').value = GUEST_NAME;
+  document.getElementById('ushNameRow').style.display = 'none';
+}
+
+// ─────────────────────────────────────────────
+//  HERO CONFETTI
+// ─────────────────────────────────────────────
+(function(){
+  const c = document.getElementById('heroConfetti');
+  const colors = ['#c89498','#a66a6e','#8a9a7b','#e8cfd0','#f5edde'];
+  for (let i = 0; i < 22; i++){
+    const el   = document.createElement('div');
+    el.className = 'hc';
+    const size = 5 + Math.random() * 8;
+    el.style.cssText = `
+      left:${Math.random()*100}%;
+      background:${colors[i%colors.length]};
+      width:${size}px;height:${size}px;
+      animation-duration:${12+Math.random()*16}s;
+      animation-delay:-${Math.random()*14}s;
+    `;
+    c.appendChild(el);
+  }
+})();
+
+// ─────────────────────────────────────────────
+//  DEVICE FINGERPRINT  — one like per device
+// ─────────────────────────────────────────────
+function getDeviceId(){
+  let id = localStorage.getItem('wb_did');
+  if (!id){
+    id = 'did_' + Math.random().toString(36).slice(2,10) + Date.now().toString(36);
+    localStorage.setItem('wb_did', id);
+  }
+  return id;
+}
+function safeKey(s){ return s.replace(/[.#$\/\[\]]/g,'_'); }
+
+// ─────────────────────────────────────────────
+//  PHOTO WALL — live listener
+// ─────────────────────────────────────────────
+const PHOTOS_PATH = 'ashitha-ben/photos';
+let photosCache  = {};
+let currentLBKey = null;
+
+if (db){
+  db.ref(PHOTOS_PATH).on('value', snap => {
+    photosCache = snap.val() || {};
+    renderGrid(photosCache);
+    if (currentLBKey && photosCache[currentLBKey]) refreshLB();
+  });
+}
+
+function renderGrid(data){
+  const grid    = document.getElementById('photoGrid');
+  const entries = Object.entries(data)
+    .sort((a,b) => (b[1].timestamp||0) - (a[1].timestamp||0));
+
+  if (!entries.length){
+    grid.innerHTML = '<div class="wall-empty">Be the first to share a moment ✨</div>';
+    return;
+  }
+  const did = safeKey(getDeviceId());
+  grid.innerHTML = entries.map(([key, p]) => {
+    const liked = p.likedBy && p.likedBy[did];
+    return `<div class="photo-tile" onclick="openLB('${key}')">
+      <img src="${p.url}" alt="${p.name||''}" loading="lazy">
+      <div class="tile-overlay">
+        <button class="tile-like-btn${liked?' liked':''}"
+          onclick="event.stopPropagation();toggleLike('${key}')">❤️</button>
+        <span class="tile-like-count" id="tlk-${key}">${p.likes||0}</span>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ─────────────────────────────────────────────
+//  LIKES
+// ─────────────────────────────────────────────
+async function toggleLike(key){
+  if (!db) return;
+  const did   = safeKey(getDeviceId());
+  const p     = photosCache[key];
+  if (!p) return;
+  const liked = p.likedBy && p.likedBy[did];
+  await db.ref(`${PHOTOS_PATH}/${key}`).update({
+    likes:              Math.max(0,(p.likes||0)+(liked?-1:1)),
+    [`likedBy/${did}`]: liked ? null : true
+  });
+}
+async function toggleLikeLB(){
+  if (currentLBKey) await toggleLike(currentLBKey);
+}
+function refreshLB(){
+  const p   = photosCache[currentLBKey];
+  if (!p) return;
+  const did = safeKey(getDeviceId());
+  document.getElementById('lbLikeCount').textContent = p.likes || 0;
+  document.getElementById('lbLikeBtn').classList.toggle('liked', !!(p.likedBy&&p.likedBy[did]));
+}
+
+// ─────────────────────────────────────────────
+//  LIGHTBOX
+// ─────────────────────────────────────────────
+function openLB(key){
+  const p = photosCache[key]; if (!p) return;
+  currentLBKey = key;
+  document.getElementById('lbImg').src              = p.url;
+  document.getElementById('lbName').textContent     = p.name || 'Guest';
+  document.getElementById('lbCap').textContent      = p.caption || '';
+  refreshLB();
+  document.getElementById('photoLB').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+function closeLB(){
+  document.getElementById('photoLB').classList.remove('open');
+  document.body.style.overflow = '';
+  currentLBKey = null;
+}
+
+// ─────────────────────────────────────────────
+//  UPLOAD SHEET
+// ─────────────────────────────────────────────
+let pendingFile = null;
+
+function openUpload(){
+  document.getElementById('uploadSheet').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+function closeUpload(){
+  document.getElementById('uploadSheet').classList.remove('open');
+  document.body.style.overflow = '';
+  resetUpload();
+}
+function bgClose(e){ if (e.target===document.getElementById('uploadSheet')) closeUpload(); }
+
+function onPhotoSelect(e){
+  const f = e.target.files[0]; if (!f) return;
+  pendingFile = f;
+  const r = new FileReader();
+  r.onload = ev => {
+    const prev = document.getElementById('ppPreview');
+    prev.src = ev.target.result; prev.style.display = 'block';
+    document.getElementById('ppPlaceholder').style.display = 'none';
+  };
+  r.readAsDataURL(f);
+}
+
+function resetUpload(){
+  pendingFile = null;
+  document.getElementById('ushCaption').value = '';
+  const prev = document.getElementById('ppPreview');
+  prev.src = ''; prev.style.display = 'none';
+  document.getElementById('ppPlaceholder').style.display = 'block';
+  document.getElementById('photoFile').value  = '';
+  document.getElementById('ushProg').classList.remove('on');
+  document.getElementById('ushProgBar').style.width = '0%';
+  const btn = document.getElementById('ushSubmit');
+  btn.disabled = false;
+  btn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="13" height="13"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg> Share`;
+}
+
+async function submitPhoto(){
+  const name    = GUEST_NAME || document.getElementById('ushName').value.trim() || 'Guest';
+  const caption = document.getElementById('ushCaption').value.trim();
+  if (!pendingFile){ showToast('Please pick a photo 📷'); return; }
+
+  const btn = document.getElementById('ushSubmit');
+  btn.disabled = true; btn.textContent = 'Uploading…';
+  document.getElementById('ushProg').classList.add('on');
+
+  if (!storage || !db){
+    showToast('Upload unavailable — check connection');
+    btn.disabled = false; btn.textContent = 'Share'; return;
+  }
+
+  try {
+    const ext      = pendingFile.name.split('.').pop() || 'jpg';
+    const filename = `${Date.now()}_${Math.random().toString(36).slice(2)}.${ext}`;
+    const ref      = storage.ref(`ashitha-ben/photos/${filename}`);
+    const task     = ref.put(pendingFile);
+
+    task.on('state_changed', snap => {
+      const pct = (snap.bytesTransferred / snap.totalBytes * 100).toFixed(0);
+      document.getElementById('ushProgBar').style.width = pct + '%';
+    });
+
+    await task;
+    const url = await ref.getDownloadURL();
+    const key = db.ref(PHOTOS_PATH).push().key;
+
+    await db.ref(`${PHOTOS_PATH}/${key}`).set({
+      url, name, caption,
+      timestamp: Date.now(),
+      likes: 0, likedBy: {}
+    });
+
+    closeUpload();
+    showToast('Moment shared ✨');
+    setTimeout(() => document.querySelector('.wall')?.scrollIntoView({behavior:'smooth'}), 400);
+
+  } catch(err){
+    console.error(err);
+    showToast('Upload failed — try again');
+    btn.disabled = false;
+    btn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="13" height="13"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg> Share`;
+  }
+}
+
+// ─────────────────────────────────────────────
+//  TOAST
+// ─────────────────────────────────────────────
+function showToast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+</script>
+</body>
+</html>
